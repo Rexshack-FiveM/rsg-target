@@ -1,0 +1,41 @@
+# rsg-target - docs
+
+Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Targeting is a convenience for the player's own game: **a script must still validate everything on the server** (distance, job, items) in the event the option triggers.
+
+## Config (`shared/config.lua`)
+`Key` (default `LMENU`, players can rebind), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`.
+
+## Exports (client)
+| Export | Use |
+|---|---|
+| `addGlobalPed / Vehicle / Object / Player(options)` | every ped (not players), vehicle, object, or other player |
+| `removeGlobalPed / Vehicle / Object / Player(names)` | remove options by name |
+| `addModel(models, options)` / `removeModel(models, names)` | model names or hashes |
+| `addEntity(netIds, options)` / `removeEntity` | networked entities |
+| `addLocalEntity(entities, options)` / `removeLocalEntity` | local entity handles |
+| `addSphereZone({ coords, radius, name, debug, drawSprite, options })` | returns the zone id |
+| `addBoxZone({ coords, size, rotation, ... })` | rotation is the heading in degrees |
+| `addPolyZone({ points, thickness, ... })` | points are vec3, `thickness` is the height from the lowest point (default 4) |
+| `removeZone(idOrName)`, `zoneExists(idOrName)` | |
+| `disableTargeting(bool)`, `isActive()` | |
+
+Zones are tested against the point the aim ray hits (or its end), as in ox_target. A new option with the same `name` from the same resource replaces the old one; everything else is added. Everything a resource registered is removed when it stops.
+
+## Option fields
+- `name`, `label`, `icon` (Font Awesome name such as `fa-solid fa-car`; rsg-target draws a built-in icon set, so unknown names show a dot), `iconColor`.
+- `distance`: metres from the player.
+- `groups`: `'police'`, `{ 'police', 'ambulance' }` or `{ police = 2 }` (minimum grade). Matches the job being worked; with `Config.GroupsUseAnyJob` any held job.
+- `items`: `'water'`, `{ 'water', 'bread' }` or `{ water = 2 }`; all required unless `anyItem = true`.
+- `bones`: bone name(s) or index; aim near one. `offset` (vec3, relative to the entity, or world offset with `offsetAbsolute`) and `offsetSize` (radius, default 1.0).
+- `canInteract(entity, distance, coords, name, bone)` returns true to show the option.
+- Action, first match wins: `onSelect(data)`, `export = 'resource.function'`, `event`, `serverEvent`, `command`.
+- `openMenu = 'name'` opens a submenu; options with `menuName = 'name'` appear only inside it. A Back entry is added automatically.
+- `data` given to the action: `entity`, `coords`, `distance`, `zone`, `name`. For `serverEvent` the entity is sent as a network id (or nil).
+
+## Using ox_target scripts
+The exports and option fields match ox_target. To run scripts that call `exports.ox_target`, remove ox_target from the server and uncomment `provide 'ox_target'` in `fxmanifest.lua`. Differences: icons are the built-in set, partial qtarget compatibility is not included, and the menu is a cursor list beside the dot.
+
+## Discord log
+None: rsg-target is client-only.
+
+Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
