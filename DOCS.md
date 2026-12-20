@@ -39,3 +39,6 @@ The exports and option fields match ox_target. To run scripts that call `exports
 None: rsg-target is client-only.
 
 Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
+
+## Changes in 1.0.1
+- The aim raycast now runs on the `Config.Interval` throttle instead of every frame.

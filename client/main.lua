@@ -205,9 +205,9 @@ local function start()
             else
                 for _, c in ipairs(BLOCK) do DisableControlAction(0, c, true) end
                 local now = GetGameTimer()
-                local ent, coords = aim()
                 if now - last >= Config.Interval then
                     last = now
+                    local ent, coords = aim() -- a synchronous raycast: only on the throttle, not every frame
                     ctxSnap = { ent = ent, coords = coords }
                     view = filter(candidates(ent, coords), coords)
                     push(false)
