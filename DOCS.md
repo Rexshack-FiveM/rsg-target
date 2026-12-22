@@ -42,3 +42,7 @@ Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
 
 ## Changes in 1.0.1
 - The aim raycast now runs on the `Config.Interval` throttle instead of every frame.
+
+## 1.0.2: fixes
+
+- Unused code removed.

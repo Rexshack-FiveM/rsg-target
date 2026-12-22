@@ -60,8 +60,7 @@ end
 
 ---------------------------------------------------------------- models and entities
 exports('addModel', function(models, options)
-    local opts, res = normalise(options, owner()), owner()
-    for _, o in ipairs(opts) do o.resource = res end
+    local opts = normalise(options, owner())
     eachKey(models, function(m) add(listFor(Target.models, hashOf(m), true), opts) end)
 end)
 exports('removeModel', function(models, names)

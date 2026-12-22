@@ -1,11 +1,10 @@
 -- Draws zones that have debug = true (or all of them with Config.Debug), and a small marker for drawSprite zones.
 CreateThread(function()
     while true do
-        local wait, any = 1000, false
+        local wait = 1000
         local p = GetEntityCoords(PlayerPedId())
         for _, z in pairs(Target.zones) do
             if (Config.Debug or z.debug or z.drawSprite) and #(p - z.coords) < 60.0 then
-                any = true
                 wait = 0
                 local c = z.coords
                 if z.drawSprite and #(p - c) < 20.0 then DrawMarker(28, c.x, c.y, c.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.12, 0.12, 0.12, 79, 140, 255, 200, false, true, 2, false, nil, nil, false) end
