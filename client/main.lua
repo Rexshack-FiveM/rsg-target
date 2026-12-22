@@ -190,7 +190,7 @@ end
 local BLOCK = { 24, 25, 140, 141, 142, 257, 263, 264, 37, 44, 45 }
 
 local function start()
-    if active or running or not allowed() then return end
+    if active or running or IsNuiFocused() or not allowed() then return end
     active, running = true, true
     Target.active = true
     SendNUIMessage({ action = 'show', dot = Config.Dot })

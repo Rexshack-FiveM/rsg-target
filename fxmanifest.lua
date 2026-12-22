@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-target'
 author 'RexShack'
-version '1.0.2'
+version '1.0.3'
 repository 'https://github.com/Rexshack-FiveM/rsg-target'
 description 'RSG target (third-eye) system for FiveM for GTA V Enhanced, API compatible with ox_target'
 shared_scripts { '@rsg-core/shared/locale.lua', 'shared/config.lua' }

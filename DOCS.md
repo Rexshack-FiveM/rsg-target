@@ -3,7 +3,7 @@
 Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Targeting is a convenience for the player's own game: **a script must still validate everything on the server** (distance, job, items) in the event the option triggers.
 
 ## Config (`shared/config.lua`)
-`Key` (default `LMENU`, players can rebind), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`.
+`Key` (default `LMENU`, players can rebind; does nothing while a page is open), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`.
 
 ## Exports (client)
 | Export | Use |
