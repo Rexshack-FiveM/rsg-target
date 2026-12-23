@@ -174,15 +174,17 @@ local function run(item)
     local o, ctx = item.opt, item.ctx
     local d = { entity = ctx.entity, coords = ctx.coords, distance = ctx.distance, zone = ctx.zone, name = o.name }
     stop()
-    if o.onSelect then pcall(o.onSelect, d)
+    local ok, err = true, nil
+    if o.onSelect then ok, err = pcall(o.onSelect, d)
     elseif o.export then
         local res, fn = tostring(o.export):match('^(.-)%.(.+)$')
-        if res then pcall(function() return exports[res][fn](exports[res], d) end) end
+        if res then ok, err = pcall(function() return exports[res][fn](exports[res], d) end) end
     elseif o.event then TriggerEvent(o.event, d)
     elseif o.serverEvent then
         if d.entity and NetworkGetEntityIsNetworked(d.entity) then d.entity = NetworkGetNetworkIdFromEntity(d.entity) else d.entity = nil end
         TriggerServerEvent(o.serverEvent, d)
     elseif o.command then ExecuteCommand(o.command) end
+    if not ok then print(('^1[rsg-target] %s of %s failed: %s^0'):format(o.name or o.label or '?', o.resource, err)) end
 end
 
 RegisterNUICallback('select', function(d, cb)
@@ -221,6 +223,7 @@ local function start()
     if active or running or IsNuiFocused() or not allowed() then return end
     active, running = true, true
     Target.active = true
+    Target.forgetGone()
     SendNUIMessage({ action = 'show', dot = Config.Dot })
     Target.startMarks()
     CreateThread(function()

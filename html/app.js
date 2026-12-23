@@ -85,6 +85,7 @@ window.addEventListener('message', e => {
   if (d.action === 'show') {
     const c = d.dot || {};
     dot.style.width = dot.style.height = (c.size || 7) + 'px';
+    dot.style.setProperty('--dot', c.color || '#fff'); dot.style.setProperty('--dot-on', c.activeColor || 'var(--ac)');
     root.classList.remove('hidden', 'focus'); focused = false; menu.replaceChildren(); setMarks([]); root.classList.remove('hit'); dot.classList.remove('hit');
   } else if (d.action === 'hide') {
     root.classList.add('hidden'); root.classList.remove('focus'); focused = false; menu.replaceChildren(); setMarks([]);

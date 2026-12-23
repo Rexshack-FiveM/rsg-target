@@ -11,7 +11,7 @@ Config.DisableInVehicle = true
 Config.BlockWhileInventory = true
 Config.GroupsUseAnyJob = false -- false: `groups` match the job the player is working. true: any job they hold (multijob).
 Config.Debug = false          -- draw every zone (a zone can also set debug = true)
-Config.Dot = { size = 7, color = '#ffffff', activeColor = '#4f8cff' }
+Config.Dot = { size = 7, color = '#ffffff', activeColor = '#4f8cff' } -- activeColor: aiming at something that can be used
 
 -- Markers on the targets around you while the target key is held.
 Config.Indicators = {

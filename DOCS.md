@@ -3,7 +3,7 @@
 Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Targeting is a convenience for the player's own game: **a script must still validate everything on the server** (distance, job, items) in the event the option triggers.
 
 ## Config (`shared/config.lua`)
-`Key` (default `LMENU`, players can rebind; does nothing while a page is open), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`, `Indicators` (below).
+`Key` (default `LMENU`, players can rebind; does nothing while a page is open), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot` (size and colours of the centre dot), `Indicators` (below).
 
 ## Exports (client)
 | Export | Use |
@@ -20,6 +20,8 @@ Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Target
 | `disableTargeting(bool)`, `isActive()` | |
 
 Zones are tested against the point the aim ray hits (or its end), as in ox_target. A new option with the same `name` from the same resource replaces the old one; everything else is added. Everything a resource registered is removed when it stops.
+
+The `remove*` exports for entities, models and globals only take away options of the resource that calls them, so two resources can use the same option name. Options on a local entity go when that entity is gone. When the script behind an option fails, the error is printed in the F8 console.
 
 ## Markers (`Config.Indicators`)
 While the target key is held, the targets around the player are marked. Nothing is shown without the key.

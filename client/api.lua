@@ -31,12 +31,13 @@ local function add(list, opts)
     end
 end
 
-local function remove(list, names)
+-- Only the options of the resource that asks, so two resources can use the same name.
+local function remove(list, names, resource)
     if type(names) == 'string' then names = { names } end
     if type(names) ~= 'table' then return end
     local set = {}
     for _, n in ipairs(names) do set[n] = true end
-    for i = #list, 1, -1 do if set[list[i].name] then table.remove(list, i) end end
+    for i = #list, 1, -1 do if set[list[i].name] and list[i].resource == resource then table.remove(list, i) end end
 end
 
 local function listFor(map, key, create)
@@ -55,7 +56,7 @@ local function hashOf(m) return type(m) == 'string' and GetHashKey(m) or m end
 for _, kind in ipairs({ 'Ped', 'Vehicle', 'Object', 'Player' }) do
     local list = Target.globals[kind:lower()]
     exports('addGlobal' .. kind, function(options) add(list, normalise(options, owner())) end)
-    exports('removeGlobal' .. kind, function(names) remove(list, names) end)
+    exports('removeGlobal' .. kind, function(names) remove(list, names, owner()) end)
 end
 
 ---------------------------------------------------------------- models and entities
@@ -64,21 +65,24 @@ exports('addModel', function(models, options)
     eachKey(models, function(m) add(listFor(Target.models, hashOf(m), true), opts) end)
 end)
 exports('removeModel', function(models, names)
-    eachKey(models, function(m) local l = listFor(Target.models, hashOf(m)) if l then remove(l, names) end end)
+    local from = owner()
+    eachKey(models, function(m) local l = listFor(Target.models, hashOf(m)) if l then remove(l, names, from) end end)
 end)
 exports('addEntity', function(netIds, options)
     local opts = normalise(options, owner())
     eachKey(netIds, function(n) add(listFor(Target.net, n, true), opts) end)
 end)
 exports('removeEntity', function(netIds, names)
-    eachKey(netIds, function(n) local l = listFor(Target.net, n) if l then remove(l, names) end end)
+    local from = owner()
+    eachKey(netIds, function(n) local l = listFor(Target.net, n) if l then remove(l, names, from) end end)
 end)
 exports('addLocalEntity', function(entities, options)
     local opts = normalise(options, owner())
     eachKey(entities, function(e) add(listFor(Target.locals, e, true), opts) end)
 end)
 exports('removeLocalEntity', function(entities, names)
-    eachKey(entities, function(e) local l = listFor(Target.locals, e) if l then remove(l, names) end end)
+    local from = owner()
+    eachKey(entities, function(e) local l = listFor(Target.locals, e) if l then remove(l, names, from) end end)
 end)
 
 ---------------------------------------------------------------- zones
@@ -144,6 +148,11 @@ function Target.inZone(z, p)
         j = i
     end
     return inside
+end
+
+-- The game uses the number of an entity again after it is gone, so options that a script left on one must not reach the next.
+function Target.forgetGone()
+    for ent in pairs(Target.locals) do if not DoesEntityExist(ent) then Target.locals[ent] = nil end end
 end
 
 ---------------------------------------------------------------- state
