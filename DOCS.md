@@ -3,7 +3,7 @@
 Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Targeting is a convenience for the player's own game: **a script must still validate everything on the server** (distance, job, items) in the event the option triggers.
 
 ## Config (`shared/config.lua`)
-`Key` (default `LMENU`, players can rebind; does nothing while a page is open), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`.
+`Key` (default `LMENU`, players can rebind; does nothing while a page is open), `Toggle`, `MaxDistance` (aim ray from the camera), `DefaultDistance` (option distance from the player, default 2.0), `RayFlags`, `BoneDistance`, `Interval`, `DisableInVehicle`, `BlockWhileInventory`, `GroupsUseAnyJob`, `Debug`, `Dot`, `Indicators` (below).
 
 ## Exports (client)
 | Export | Use |
@@ -20,6 +20,14 @@ Client-side only. Depends on rsg-core; rsg-inventory is used for `items`. Target
 | `disableTargeting(bool)`, `isActive()` | |
 
 Zones are tested against the point the aim ray hits (or its end), as in ox_target. A new option with the same `name` from the same resource replaces the old one; everything else is added. Everything a resource registered is removed when it stops.
+
+## Markers (`Config.Indicators`)
+While the target key is held, the targets around the player are marked. Nothing is shown without the key.
+- Icon and name: close enough to use. `+2` means two more options. Small dot: too far away. Arrow around the centre dot: off screen (blue when close enough). The marker being aimed at turns blue and the others fade while the option list is open; with the cursor open they are hidden.
+- Only options the player can use now are marked: `groups`, `items` and `canInteract` are checked, with the distance to the target and its position as `coords`. `canInteract` therefore also runs for targets nearby that are not aimed at, so keep it quick and without side effects.
+- `Enabled`, `Range` (12 m), `GlobalRange` (5 m, for things that only have global options), `Max` (12, nearest first), `Interval` (250 ms between scans), `Labels`, `Arrows`, `MaxArrows`, `CheckSight` (no markers through walls or on people out of sight; leave it on for fair play).
+- To keep something secret, set `indicator = false` on an option or on a zone. It can still be targeted.
+- A character and a zone around it with the same option `name` from the same resource get one marker.
 
 ## Option fields
 - `name`, `label`, `icon` (Font Awesome name such as `fa-solid fa-car`; rsg-target draws a built-in icon set, so unknown names show a dot), `iconColor`.
@@ -46,3 +54,9 @@ Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
 ## 1.0.2: fixes
 
 - Unused code removed.
+
+## 1.1.0: markers on nearby targets
+
+- New `client/indicators.lua`, `Config.Indicators` and the `indicator` field.
+- More built-in icons (flag, shield, card, vault, store, building, dice, gem and others), so fewer options show a plain dot.
+- Player data and item counts are kept for 200 ms while options are checked.

@@ -92,12 +92,12 @@ end
 
 exports('addSphereZone', function(d)
     if type(d) ~= 'table' or not d.coords then return nil end
-    return newZone({ type = 'sphere', name = d.name, coords = vector3(d.coords.x, d.coords.y, d.coords.z), radius = (tonumber(d.radius) or 1.5) + 0.0, debug = d.debug, drawSprite = d.drawSprite, options = d.options })
+    return newZone({ type = 'sphere', name = d.name, coords = vector3(d.coords.x, d.coords.y, d.coords.z), radius = (tonumber(d.radius) or 1.5) + 0.0, debug = d.debug, drawSprite = d.drawSprite, indicator = d.indicator, options = d.options })
 end)
 exports('addBoxZone', function(d)
     if type(d) ~= 'table' or not d.coords then return nil end
     local s = d.size or vector3(2.0, 2.0, 2.0)
-    return newZone({ type = 'box', name = d.name, coords = vector3(d.coords.x, d.coords.y, d.coords.z), size = vector3(s.x + 0.0, s.y + 0.0, s.z + 0.0), rotation = (tonumber(d.rotation) or 0.0) + 0.0, debug = d.debug, drawSprite = d.drawSprite, options = d.options })
+    return newZone({ type = 'box', name = d.name, coords = vector3(d.coords.x, d.coords.y, d.coords.z), size = vector3(s.x + 0.0, s.y + 0.0, s.z + 0.0), rotation = (tonumber(d.rotation) or 0.0) + 0.0, debug = d.debug, drawSprite = d.drawSprite, indicator = d.indicator, options = d.options })
 end)
 -- points: a list of vector3 (or vector2). thickness is the height of the zone, starting at the lowest point.
 exports('addPolyZone', function(d)
@@ -109,7 +109,7 @@ exports('addPolyZone', function(d)
         minZ = math.min(minZ, p.z or d.coords and d.coords.z or 0.0)
     end
     local n = #pts
-    return newZone({ type = 'poly', name = d.name, points = pts, minZ = minZ, maxZ = minZ + (tonumber(d.thickness) or 4.0), coords = vector3(cx / n, cy / n, minZ + (tonumber(d.thickness) or 4.0) / 2), debug = d.debug, drawSprite = d.drawSprite, options = d.options })
+    return newZone({ type = 'poly', name = d.name, points = pts, minZ = minZ, maxZ = minZ + (tonumber(d.thickness) or 4.0), coords = vector3(cx / n, cy / n, minZ + (tonumber(d.thickness) or 4.0) / 2), debug = d.debug, drawSprite = d.drawSprite, indicator = d.indicator, options = d.options })
 end)
 exports('removeZone', function(id)
     if type(id) == 'string' then

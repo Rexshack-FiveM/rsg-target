@@ -12,3 +12,16 @@ Config.BlockWhileInventory = true
 Config.GroupsUseAnyJob = false -- false: `groups` match the job the player is working. true: any job they hold (multijob).
 Config.Debug = false          -- draw every zone (a zone can also set debug = true)
 Config.Dot = { size = 7, color = '#ffffff', activeColor = '#4f8cff' }
+
+-- Markers on the targets around you while the target key is held.
+Config.Indicators = {
+    Enabled = true,
+    Range = 12.0,       -- metres: how far away targets are marked (a small dot, or an icon and a name once you are close enough to use it)
+    GlobalRange = 5.0,  -- the same for things that are only a target because every vehicle, ped, object or player is one
+    Max = 12,           -- most markers at once, nearest first
+    Interval = 250,     -- ms between looking for targets (the markers themselves follow the screen every frame)
+    Labels = true,      -- show the name of the option beside the icon
+    Arrows = true,      -- arrows around the centre dot for targets that are off screen
+    MaxArrows = 4,
+    CheckSight = true,  -- true: no markers through walls, and no markers on people you cannot see. Keep this on for fair play.
+}

@@ -8,3 +8,16 @@
 .opt{display:flex;align-items:center;gap:10px;background:#10151f;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:14px;pointer-events:none}
 .opt svg{color:var(--ac);flex:none}.opt span{flex:1}.opt .chev{color:var(--mut)}
 #root.focus .opt{pointer-events:auto;cursor:pointer}#root.focus .opt:hover{border-color:var(--ac);background:#1b2438}
+/* Markers on nearby targets: a small dot when too far away, an icon and a name when it can be used from here. */
+.mark{position:absolute;left:0;top:0;transition:opacity .12s}
+.mark .disc{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#e8ecf5;border:2px solid #10151f;box-shadow:0 0 0 1.5px #e8ecf588;opacity:.8}
+.mark .disc svg{display:none}
+.mark.near .disc{width:30px;height:30px;display:grid;place-items:center;background:var(--bg);border:2px solid var(--ac);color:var(--tx);box-shadow:0 2px 8px #0009;opacity:1}
+.mark.near .disc svg{display:block}
+.mark .tag{position:absolute;left:21px;transform:translateY(-50%);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;background:#10151fe6;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12px}
+.way{position:absolute;left:calc(50% - 10px);top:calc(50% - 10px);width:20px;height:20px;color:#e8ecf5;opacity:.7}
+.way svg{display:block;fill:currentColor;stroke:#10151f}.way.near{color:var(--ac);opacity:1}
+.mark.off,.way.off{display:none}
+#root.hit .mark{opacity:.35}#root.hit .mark .tag{display:none}#root.hit .way{display:none}
+#root.hit .mark.aimed{opacity:1}#root.hit .mark.aimed .disc{background:var(--ac);border-color:#fff;color:#0b1020}
+#root.focus #marks{display:none}

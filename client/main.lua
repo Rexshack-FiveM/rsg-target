@@ -4,7 +4,22 @@ local active, focused = false, false
 local view, curMenu, lastSig, ctxSnap = {}, nil, nil, nil
 local running = false
 
-local function data() return core:GetPlayerData() end
+-- Player data and item counts are kept for a moment, because many options are checked in one go.
+local CACHE = 200 -- ms
+local pdata, pdataAt, counts, countsAt = nil, -CACHE, {}, -CACHE
+
+local function data()
+    local now = GetGameTimer()
+    if now - pdataAt >= CACHE then pdata, pdataAt = core:GetPlayerData(), now end
+    return pdata
+end
+
+local function itemCount(name)
+    local now = GetGameTimer()
+    if now - countsAt >= CACHE then counts, countsAt = {}, now end
+    if not counts[name] then counts[name] = exports['rsg-inventory']:GetItemCount(name) or 0 end
+    return counts[name]
+end
 
 ---------------------------------------------------------------- checks
 local function hasGroup(groups)
@@ -32,7 +47,7 @@ local function hasItems(items, any)
     for k, v in pairs(items) do
         local name, count
         if type(k) == 'number' then name, count = v, 1 else name, count = k, tonumber(v) or 1 end
-        if (exports['rsg-inventory']:GetItemCount(name) or 0) >= count then some = true else all = false end
+        if itemCount(name) >= count then some = true else all = false end
     end
     if any then return some end
     return all
@@ -75,19 +90,28 @@ local function aim()
     return nil, coords
 end
 
+-- All options registered for an entity. The second result says whether any of them is for this entity or its model,
+-- and not only for every entity of its kind.
+function Target.entityOptions(ent)
+    local out = {}
+    local function take(list) if list then for _, o in ipairs(list) do out[#out + 1] = o end end end
+    local t = GetEntityType(ent)
+    if t == 1 then
+        if ent ~= PlayerPedId() then take(IsPedAPlayer(ent) and Target.globals.player or Target.globals.ped) end
+    elseif t == 2 then take(Target.globals.vehicle)
+    elseif t == 3 then take(Target.globals.object) end
+    local general = #out
+    take(Target.models[GetEntityModel(ent)])
+    if NetworkGetEntityIsNetworked(ent) then take(Target.net[NetworkGetNetworkIdFromEntity(ent)]) end
+    take(Target.locals[ent])
+    return out, #out > general
+end
+
 -- All options registered for what the player is aiming at (before the per-option checks).
 local function candidates(ent, coords)
     local out = {}
-    local function take(list) if list then for _, o in ipairs(list) do out[#out + 1] = { opt = o, ent = ent } end end end
     if ent then
-        local t = GetEntityType(ent)
-        if t == 1 then
-            if ent ~= PlayerPedId() then take(IsPedAPlayer(ent) and Target.globals.player or Target.globals.ped) end
-        elseif t == 2 then take(Target.globals.vehicle)
-        elseif t == 3 then take(Target.globals.object) end
-        take(Target.models[GetEntityModel(ent)])
-        if NetworkGetEntityIsNetworked(ent) then take(Target.net[NetworkGetNetworkIdFromEntity(ent)]) end
-        take(Target.locals[ent])
+        for _, o in ipairs((Target.entityOptions(ent))) do out[#out + 1] = { opt = o, ent = ent } end
     end
     for id, z in pairs(Target.zones) do
         if #z.options > 0 and Target.inZone(z, coords) then
@@ -97,23 +121,27 @@ local function candidates(ent, coords)
     return out
 end
 
+-- The checks that do not depend on where the player aims: job, items and the script's own canInteract.
+function Target.usable(o, ent, dist, coords, bone)
+    if not hasGroup(o.groups) or not hasItems(o.items, o.anyItem) then return false end
+    if not o.canInteract then return true end
+    local ok, res = pcall(o.canInteract, ent, dist, coords, o.name, bone)
+    return ok and res and true or false
+end
+
 local function filter(cands, coords)
     local pcoords = GetEntityCoords(PlayerPedId())
     local dist = #(pcoords - coords)
     local res = {}
     for _, c in ipairs(cands) do
         local o = c.opt
-        if (o.menuName or nil) == curMenu and dist <= (tonumber(o.distance) or Config.DefaultDistance) and hasGroup(o.groups) and hasItems(o.items, o.anyItem) then
+        if (o.menuName or nil) == curMenu and dist <= (tonumber(o.distance) or Config.DefaultDistance) then
             local ok, bone = true, nil
             if c.ent then
                 ok, bone = boneOk(o, c.ent, coords)
                 if ok then ok = offsetOk(o, c.ent, coords) end
             end
-            if ok and o.canInteract then
-                local s, r = pcall(o.canInteract, c.ent, dist, coords, o.name, bone)
-                ok = s and r and true or false
-            end
-            if ok then res[#res + 1] = { opt = o, ctx = { entity = c.ent, coords = coords, distance = dist, zone = c.zone, name = o.name } } end
+            if ok and Target.usable(o, c.ent, dist, coords, bone) then res[#res + 1] = { opt = o, ctx = { entity = c.ent, coords = coords, distance = dist, zone = c.zone, name = o.name } } end
         end
     end
     return res
@@ -136,7 +164,7 @@ end
 local function stop()
     if not active then return end
     active, focused, curMenu, lastSig, view, ctxSnap = false, false, nil, nil, {}, nil
-    Target.active = false
+    Target.active, Target.focused, Target.aimed = false, false, nil
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)
     SendNUIMessage({ action = 'hide' })
@@ -194,6 +222,7 @@ local function start()
     active, running = true, true
     Target.active = true
     SendNUIMessage({ action = 'show', dot = Config.Dot })
+    Target.startMarks()
     CreateThread(function()
         local last = 0
         while active do
@@ -210,10 +239,11 @@ local function start()
                     local ent, coords = aim() -- a synchronous raycast: only on the throttle, not every frame
                     ctxSnap = { ent = ent, coords = coords }
                     view = filter(candidates(ent, coords), coords)
+                    Target.aimed = view
                     push(false)
                 end
                 if IsDisabledControlJustReleased(0, 24) and #view > 0 then
-                    focused = true
+                    focused, Target.focused = true, true
                     SetNuiFocus(true, true)
                     SetNuiFocusKeepInput(true)
                     SetCursorLocation(0.55, 0.5)

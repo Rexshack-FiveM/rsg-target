@@ -4,6 +4,7 @@ Target ("third eye") system for the RSG framework (FiveM for GTA V Enhanced). Ho
 
 ## Features
 - Hold (or toggle) a key; a dot at the screen centre turns blue over something you can interact with and a list of options appears beside it.
+- While the key is held, every target around you is marked: an icon and a name when you are close enough to use it, a small dot when it is further away, and an arrow around the centre dot when it is off screen. Only targets you can use now (job, items) are marked, and never through walls.
 - Click to open the cursor and choose an option. Right click or Esc closes.
 - Targets: global peds, vehicles, objects and players; models; networked and local entities; sphere, box and polygon zones.
 - Option fields: `name`, `label`, `icon`, `iconColor`, `distance`, `groups`, `items`, `anyItem`, `bones`, `offset`, `offsetAbsolute`, `offsetSize`, `canInteract`, `onSelect`, `event`, `serverEvent`, `command`, `export`, `openMenu`, `menuName`.
@@ -14,7 +15,7 @@ Target ("third eye") system for the RSG framework (FiveM for GTA V Enhanced). Ho
 
 ## Install
 1. Put `rsg-target` after `rsg-core` (and `rsg-inventory` if you use `items`), then `ensure rsg-target` before the resources that use it.
-2. Settings are in `shared/config.lua` (key, hold or toggle, distances).
+2. Settings are in `shared/config.lua` (key, hold or toggle, distances, markers).
 
 ## Example
 ```lua
