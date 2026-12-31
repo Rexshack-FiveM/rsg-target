@@ -31,3 +31,6 @@ exports['rsg-target']:addBoxZone({ coords = vec3(0.0, 0.0, 70.0), size = vec3(2.
 rsg-target has no server side and logs nothing.
 
 Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
